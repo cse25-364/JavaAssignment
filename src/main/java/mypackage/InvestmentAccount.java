@@ -1,17 +1,5 @@
 package mypackage;
 
-
-
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author me
- */
-
 /** Earns 5% monthly interest, allows withdrawals, and needs an opening deposit of at least BWP500.00. */
 public class InvestmentAccount extends Account implements InterestBearing, Withdrawable {
     private static final double INTEREST_RATE = 0.05;
@@ -23,6 +11,11 @@ public class InvestmentAccount extends Account implements InterestBearing, Withd
             throw new IllegalArgumentException("An Investment account needs an opening deposit of at least BWP500.00.");
         }
         deposit(openingDeposit, "Opening deposit");
+    }
+
+    /** Used by AccountDAO when loading a stored account: the opening deposit was checked when it was first opened. */
+    InvestmentAccount(String accountNumber, String branch, Customer owner) {
+        super(accountNumber, branch, owner);
     }
 
     @Override

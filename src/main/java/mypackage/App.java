@@ -1,18 +1,16 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package mypackage;
 
-/**
- *
- * @author me
- */
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
 import javafx.application.Application;
-import javafx.scene.*;
-import javafx.stage.*;
+import javafx.scene.Scene;
+import javafx.scene.Parent;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 /**
  * Entry point of the JavaFX application.
@@ -25,6 +23,8 @@ public class App extends Application {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final Bank bank = new Bank("Demo Bank", "Gaborone Main");
+    private final CustomerDAO customerDAO = new CustomerDAO();
+    private final AccountDAO accountDAO = new AccountDAO();
     private Customer currentCustomer;
     private Stage stage;
 
@@ -35,7 +35,7 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
-        seedDemoData();
+        loadOrSeedData();
         stage.setTitle("Banking System");
         stage.setScene(new Scene(buildLogin(), 960, 620));
         stage.show();
@@ -66,9 +66,10 @@ public class App extends Application {
                 Customer customer = new Customer(view.getCustomerId(), view.getFirstName(), view.getSurname(),
                         view.getAddress(), view.getPhone(), view.getUsername(), view.getPassword());
                 bank.registerCustomer(customer);
+                customerDAO.save(customer);
                 view.clearForm();
                 view.showSuccess("Customer registered. You can now log in.");
-            } catch (IllegalArgumentException ex) {
+            } catch (IllegalArgumentException | DatabaseException ex) {
                 view.showError(ex.getMessage());
             }
         });
@@ -90,10 +91,11 @@ public class App extends Application {
             try {
                 double amount = parseAmount(view.getAmountText());
                 account.deposit(amount);
+                accountDAO.save(account);
                 view.clearAmount();
                 refreshAccounts(view);
                 view.showMessage("Deposit successful.");
-            } catch (IllegalArgumentException ex) {
+            } catch (IllegalArgumentException | DatabaseException ex) {
                 view.showError(ex.getMessage());
             }
         });
@@ -110,13 +112,14 @@ public class App extends Application {
             try {
                 double amount = parseAmount(view.getAmountText());
                 if (withdrawable.withdraw(amount)) {
+                    accountDAO.save(account);
                     view.clearAmount();
                     refreshAccounts(view);
                     view.showMessage("Withdrawal successful.");
                 } else {
                     view.showError("The amount must be greater than zero and not more than the balance.");
                 }
-            } catch (IllegalArgumentException ex) {
+            } catch (IllegalArgumentException | DatabaseException ex) {
                 view.showError(ex.getMessage());
             }
         });
@@ -145,19 +148,20 @@ public class App extends Application {
                 return;
             }
             try {
-                switch (type) {
+                Account opened = switch (type) {
                     case OpenAccountView.SAVINGS -> bank.openSavingsAccount(currentCustomer);
                     case OpenAccountView.INVESTMENT ->
                             bank.openInvestmentAccount(currentCustomer, parseAmount(view.getInitialDepositText()));
                     case OpenAccountView.CHEQUE -> bank.openChequeAccount(currentCustomer,
                             view.getEmployerName(), view.getEmployerAddress());
                     default -> throw new IllegalArgumentException("Choose an account type.");
-                }
+                };
+                accountDAO.save(opened);
                 dialog.close();
                 refreshAccounts(parentView);
                 parentView.selectAccount(currentCustomer.getAccounts().size() - 1);
                 parentView.showMessage("Account opened.");
-            } catch (IllegalArgumentException ex) {
+            } catch (IllegalArgumentException | DatabaseException ex) {
                 view.showError(ex.getMessage());
             }
         });
@@ -219,16 +223,23 @@ public class App extends Application {
         }
     }
 
-    /** Demo customers so the screens have something to show. Remove when the database is added. */
-    private void seedDemoData() {
-        Customer thabo = new Customer("C001", "Thabo", "Molefe", "Plot 123, Kopong", "71234567", "thabo", "Passw0rd!");
-        bank.registerCustomer(thabo);
-        bank.openSavingsAccount(thabo).deposit(1500.00);
-        bank.openInvestmentAccount(thabo, 1000.00);
-
-        Customer neo = new Customer("C002", "Neo", "Kgosi", "Plot 45, Mogoditshane", "72345678", "neo", "Passw0rd!");
-        bank.registerCustomer(neo);
-        bank.openChequeAccount(neo, "Acme Holdings", "Plot 9, Gaborone").deposit(8000.00);
+    /**
+     * Opens the database. If it already holds customers they are loaded into the bank; the first time
+     * (empty database) the 10 sample customers are created and saved.
+     */
+    private void loadOrSeedData() {
+        DatabaseManager.createTables();
+        List<Customer> stored = customerDAO.findAll();
+        if (stored.isEmpty()) {
+            SampleData.create(bank);
+            for (Customer customer : bank.getCustomers()) {
+                customerDAO.save(customer);
+                for (Account account : customer.getAccounts()) {
+                    accountDAO.save(account);
+                }
+            }
+        } else {
+            bank.loadCustomers(stored);
+        }
     }
 }
-

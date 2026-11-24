@@ -1,15 +1,5 @@
 package mypackage;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author me
- */
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -40,6 +30,23 @@ public class Bank {
             }
         }
         customers.add(customer);
+    }
+
+    /** Loads customers (with their accounts) read from the database and continues the account numbering. */
+    public void loadCustomers(List<Customer> loaded) {
+        customers.clear();
+        customers.addAll(loaded);
+        int highest = 1000000;
+        for (Customer customer : customers) {
+            for (Account account : customer.getAccounts()) {
+                try {
+                    highest = Math.max(highest, Integer.parseInt(account.getAccountNumber()));
+                } catch (NumberFormatException ignored) {
+                    // account numbers that are not plain numbers do not affect the counter
+                }
+            }
+        }
+        nextAccountNumber = highest + 1;
     }
 
     public Optional<Customer> authenticate(String username, String password) {
@@ -100,4 +107,3 @@ public class Bank {
         return String.valueOf(nextAccountNumber++);
     }
 }
-

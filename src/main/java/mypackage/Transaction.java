@@ -1,14 +1,5 @@
 package mypackage;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author me
- */
 import java.time.LocalDateTime;
 
 /** One deposit, withdrawal or interest payment on an account. */
@@ -21,6 +12,13 @@ public class Transaction {
         this.type = type;
         this.amount = amount;
         this.date = LocalDateTime.now();
+    }
+
+    /** Used when loading a stored transaction from the database. */
+    public Transaction(String type, double amount, LocalDateTime date) {
+        this.type = type;
+        this.amount = amount;
+        this.date = date;
     }
 
     public String getType() { return type; }

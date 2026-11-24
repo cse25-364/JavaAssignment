@@ -1,15 +1,5 @@
 package mypackage;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author me
- */
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -32,22 +22,31 @@ public class Customer {
 
     public Customer(String customerId, String firstName, String surname, String address,
                     String phone, String username, String password) {
+        this(customerId, firstName, surname, address, phone, username, validateAndHash(password), true);
+    }
+
+    /** Shared constructor. The password is already hashed here (the boolean only tells the two constructors apart). */
+    private Customer(String customerId, String firstName, String surname, String address,
+                     String phone, String username, String passwordHash, boolean alreadyHashed) {
         require(customerId, "customer ID");
         require(firstName, "first name");
         require(surname, "surname");
         require(address, "address");
         require(phone, "contact number");
         require(username, "username");
-        if (password == null || password.length() < 6) {
-            throw new IllegalArgumentException("The password must have at least 6 characters.");
-        }
         this.customerId = customerId.trim();
         this.firstName = firstName.trim();
         this.surname = surname.trim();
         this.address = address.trim();
         this.phone = phone.trim();
         this.username = username.trim();
-        this.passwordHash = hashWithNewSalt(password);
+        this.passwordHash = passwordHash;
+    }
+
+    /** Used by CustomerDAO when loading a stored customer: the password is already stored as a hash. */
+    static Customer restore(String customerId, String firstName, String surname, String address,
+                            String phone, String username, String passwordHash) {
+        return new Customer(customerId, firstName, surname, address, phone, username, passwordHash, true);
     }
 
     /** Adds an account that this customer owns. */
@@ -81,6 +80,13 @@ public class Customer {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("Please enter the " + field + ".");
         }
+    }
+
+    private static String validateAndHash(String password) {
+        if (password == null || password.length() < 6) {
+            throw new IllegalArgumentException("The password must have at least 6 characters.");
+        }
+        return hashWithNewSalt(password);
     }
 
     private static String hashWithNewSalt(String password) {

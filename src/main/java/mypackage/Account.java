@@ -1,15 +1,5 @@
 package mypackage;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author me
- */
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -61,6 +51,16 @@ public abstract class Account {
         return true;
     }
 
+    /**
+     * Used by AccountDAO when an account is loaded from the database: sets the stored balance and history.
+     * Package-private on purpose, so only classes in this package (the DAOs) can call it.
+     */
+    void restore(double storedBalance, List<Transaction> storedTransactions) {
+        this.balance = storedBalance;
+        this.transactions.clear();
+        this.transactions.addAll(storedTransactions);
+    }
+
     public double getBalance() { return balance; }
     public String getAccountNumber() { return accountNumber; }
     public String getBranch() { return branch; }
@@ -77,5 +77,3 @@ public abstract class Account {
         return Math.round(value * 100.0) / 100.0;
     }
 }
-
-
