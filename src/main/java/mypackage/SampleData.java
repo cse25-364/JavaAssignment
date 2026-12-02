@@ -9,7 +9,7 @@ package mypackage;
  * @author me
  */
 
-/** Creates 10 sample customers with accounts (the assignment asks for 10 records at the presentation). */
+/** Creates 10 sample customers with accounts*/
 public final class SampleData {
     private static final String PASSWORD = "Passw0rd!";
 

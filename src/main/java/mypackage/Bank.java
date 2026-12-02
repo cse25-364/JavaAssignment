@@ -1,9 +1,6 @@
 package mypackage;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 /** The bank: registers customers, opens accounts and pays the monthly interest. */
 public class Bank {
@@ -17,6 +14,7 @@ public class Bank {
         this.branch = branch;
     }
 
+    //Adds a customer, rejecting a duplicate ID or username
     public void registerCustomer(Customer customer) {
         if (customer == null) {
             throw new IllegalArgumentException("A customer is required.");
@@ -93,9 +91,17 @@ public class Bank {
         }
     }
 
-    public String getName() { return name; }
-    public String getBranch() { return branch; }
-    public List<Customer> getCustomers() { return Collections.unmodifiableList(customers); }
+    public String getName() { 
+            return name;
+    }
+    
+    public String getBranch() { 
+        return branch;
+    }
+    
+    public List<Customer> getCustomers() { 
+        return Collections.unmodifiableList(customers); 
+    }
 
     private void requireRegistered(Customer customer) {
         if (customer == null || !customers.contains(customer)) {

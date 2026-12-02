@@ -12,19 +12,9 @@ import java.util.List;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.geometry.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
 /**
  * Boundary class: the customer's main screen. It shows the accounts, the selected account's balance and
@@ -107,15 +97,21 @@ public class AccountView extends BorderPane {
 
     // ----- display methods (called by the controller) -----
 
-    public void setWelcome(String text) { welcomeLabel.setText(text); }
+    public void setWelcome(String text) { 
+        welcomeLabel.setText(text); 
+    }
 
     public void setAccounts(List<String> summaries) {
         accountList.setItems(FXCollections.observableArrayList(summaries));
     }
 
-    public void selectAccount(int index) { accountList.getSelectionModel().select(index); }
+    public void selectAccount(int index) { 
+        accountList.getSelectionModel().select(index); 
+    }
 
-    public int getSelectedAccountIndex() { return accountList.getSelectionModel().getSelectedIndex(); }
+    public int getSelectedAccountIndex() { 
+        return accountList.getSelectionModel().getSelectedIndex(); 
+    }
 
     public void showAccountDetails(String type, String number, String balance) {
         typeLabel.setText(type);
@@ -146,17 +142,32 @@ public class AccountView extends BorderPane {
 
     // ----- input methods -----
 
-    public String getAmountText() { return amountField.getText(); }
+    public String getAmountText() { 
+        return amountField.getText();
+    }
 
-    public void clearAmount() { amountField.clear(); }
+    public void clearAmount() { 
+        amountField.clear(); 
+    }
 
     public void setOnAccountSelected(Runnable action) {
         accountList.getSelectionModel().selectedIndexProperty().addListener((obs, oldValue, newValue) -> action.run());
     }
 
-    public void setOnDeposit(Runnable action) { depositButton.setOnAction(e -> action.run()); }
-    public void setOnWithdraw(Runnable action) { withdrawButton.setOnAction(e -> action.run()); }
-    public void setOnOpenAccount(Runnable action) { openAccountButton.setOnAction(e -> action.run()); }
-    public void setOnLogout(Runnable action) { logoutButton.setOnAction(e -> action.run()); }
+    public void setOnDeposit(Runnable action) { 
+        depositButton.setOnAction(e -> action.run()); 
+    }
+    
+    public void setOnWithdraw(Runnable action) { 
+        withdrawButton.setOnAction(e -> action.run());
+    }
+    
+    public void setOnOpenAccount(Runnable action) { 
+        openAccountButton.setOnAction(e -> action.run()); 
+    }
+    
+    public void setOnLogout(Runnable action) { 
+        logoutButton.setOnAction(e -> action.run()); 
+    }
 }
 

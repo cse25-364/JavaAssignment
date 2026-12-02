@@ -21,10 +21,16 @@ public class Transaction {
         this.date = date;
     }
 
-    public String getType() { return type; }
+    public String getType() { 
+        return type; 
+    }
 
     /** Positive for money in, negative for money out. */
-    public double getAmount() { return amount; }
+    public double getAmount() { 
+        return amount; 
+    }
 
-    public LocalDateTime getDate() { return date; }
+    public LocalDateTime getDate() {
+        return date;
+    }
 }

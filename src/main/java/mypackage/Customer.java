@@ -1,13 +1,8 @@
 package mypackage;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HexFormat;
-import java.util.List;
+import java.security.*;
+import java.util.*;
 
 /** A bank customer. Holds one or more accounts and the login credentials. */
 public class Customer {
@@ -67,14 +62,30 @@ public class Customer {
         return hash(parts[0], password).equals(parts[1]);
     }
 
-    public List<Account> getAccounts() { return Collections.unmodifiableList(accounts); }
-    public String getCustomerId() { return customerId; }
-    public String getFirstName() { return firstName; }
-    public String getSurname() { return surname; }
-    public String getAddress() { return address; }
-    public String getPhone() { return phone; }
-    public String getUsername() { return username; }
-    public String getPasswordHash() { return passwordHash; }
+    public List<Account> getAccounts() { 
+        return Collections.unmodifiableList(accounts); 
+    }
+    public String getCustomerId() { 
+        return customerId; 
+    }
+    public String getFirstName() { 
+        return firstName; 
+    }
+    public String getSurname() { 
+        return surname; 
+    }
+    public String getAddress() { 
+        return address;
+    }
+    public String getPhone() { 
+        return phone; 
+    }
+    public String getUsername() { 
+        return username;
+    }
+    public String getPasswordHash() { 
+        return passwordHash; 
+    }
 
     private static void require(String value, String field) {
         if (value == null || value.isBlank()) {
@@ -102,6 +113,7 @@ public class Customer {
             byte[] result = digest.digest((salt + password).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(result);
         } catch (NoSuchAlgorithmException e) {
+            //forces to handle the possibility that the requested algorithm name doesn't exist
             throw new IllegalStateException("SHA-256 is not available", e);
         }
     }

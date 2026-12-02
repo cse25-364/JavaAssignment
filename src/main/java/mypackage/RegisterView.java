@@ -8,15 +8,9 @@ package mypackage;
  *
  * @author me
  */
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.geometry.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
 /** Boundary class: customer registration form (used by the bank administrator). No business logic. */
 public class RegisterView extends VBox {
@@ -70,16 +64,34 @@ public class RegisterView extends VBox {
         grid.add(field, 1, row);
     }
 
-    public String getCustomerId() { return customerIdField.getText(); }
-    public String getFirstName() { return firstNameField.getText(); }
-    public String getSurname() { return surnameField.getText(); }
-    public String getAddress() { return addressField.getText(); }
-    public String getPhone() { return phoneField.getText(); }
-    public String getUsername() { return usernameField.getText(); }
-    public String getPassword() { return passwordField.getText(); }
+    public String getCustomerId() { 
+        return customerIdField.getText(); 
+    }
+    public String getFirstName() { 
+        return firstNameField.getText(); 
+    }
+    public String getSurname() { 
+        return surnameField.getText(); 
+    }
+    public String getAddress() { 
+        return addressField.getText(); 
+    }
+    public String getPhone() { 
+        return phoneField.getText(); 
+    }
+    public String getUsername() {
+        return usernameField.getText(); 
+    }
+    public String getPassword() {
+        return passwordField.getText();
+    }
 
-    public void setOnRegister(Runnable action) { registerButton.setOnAction(e -> action.run()); }
-    public void setOnBack(Runnable action) { backButton.setOnAction(e -> action.run()); }
+    public void setOnRegister(Runnable action) { 
+        registerButton.setOnAction(e -> action.run()); 
+    }
+    public void setOnBack(Runnable action) { 
+        backButton.setOnAction(e -> action.run());
+    }
 
     public void showError(String message) {
         messageLabel.setStyle("-fx-text-fill: #B3261E;");

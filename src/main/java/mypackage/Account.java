@@ -1,8 +1,6 @@
 package mypackage;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 /** Abstract base class of all accounts. An account cannot exist without an owning customer. */
 public abstract class Account {
@@ -61,10 +59,21 @@ public abstract class Account {
         this.transactions.addAll(storedTransactions);
     }
 
-    public double getBalance() { return balance; }
-    public String getAccountNumber() { return accountNumber; }
-    public String getBranch() { return branch; }
-    public Customer getOwner() { return owner; }
+    public double getBalance() { 
+        return balance; 
+    }
+    
+    public String getAccountNumber() { 
+        return accountNumber;
+    }
+    
+    public String getBranch() {
+        return branch; 
+    }
+    
+    public Customer getOwner() { 
+        return owner;
+    }
 
     public List<Transaction> getTransactions() {
         return Collections.unmodifiableList(transactions);

@@ -14,14 +14,19 @@ public class SavingsAccount extends Account implements InterestBearing {
     private static final double INTEREST_RATE = 0.0005;
 
     public SavingsAccount(String accountNumber, String branch, Customer owner) {
+        //Passes the details to Account
         super(accountNumber, branch, owner);
     }
 
     @Override
-    public String getAccountType() { return "Savings"; }
+    public String getAccountType() { 
+        return "Savings";
+    }
 
     @Override
-    public double calculateInterest() { return round2(getBalance() * INTEREST_RATE); }
+    public double calculateInterest() { 
+        return round2(getBalance() * INTEREST_RATE); 
+    }
 
     @Override
     public void payInterest() {

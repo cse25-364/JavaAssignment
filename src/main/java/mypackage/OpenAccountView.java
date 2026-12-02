@@ -8,12 +8,8 @@ package mypackage;
  *
  * @author me
  */
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.geometry.*;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -73,14 +69,28 @@ public class OpenAccountView extends VBox {
                 depositField, new Label("Cheque account"), employerField, employerAddressField, buttons, errorLabel);
     }
 
-    public String getSelectedType() { return typeBox.getValue(); }
-    public String getInitialDepositText() { return depositField.getText(); }
-    public String getEmployerName() { return employerField.getText(); }
-    public String getEmployerAddress() { return employerAddressField.getText(); }
+    public String getSelectedType() { 
+        return typeBox.getValue(); 
+    }
+    public String getInitialDepositText() { 
+        return depositField.getText(); 
+    }
+    public String getEmployerName() { 
+        return employerField.getText(); 
+    }
+    public String getEmployerAddress() { 
+        return employerAddressField.getText(); 
+    }
 
-    public void setOnOpen(Runnable action) { openButton.setOnAction(e -> action.run()); }
-    public void setOnCancel(Runnable action) { cancelButton.setOnAction(e -> action.run()); }
+    public void setOnOpen(Runnable action) { 
+        openButton.setOnAction(e -> action.run()); 
+    }
+    public void setOnCancel(Runnable action) { 
+        cancelButton.setOnAction(e -> action.run()); 
+    }
 
-    public void showError(String message) { errorLabel.setText(message); }
+    public void showError(String message) { 
+        errorLabel.setText(message); 
+    }
 }
 

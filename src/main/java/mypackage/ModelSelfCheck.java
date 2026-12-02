@@ -85,7 +85,9 @@ public class ModelSelfCheck {
         }
     }
 
-    private static double round(double v) { return Math.round(v * 100.0) / 100.0; }
+    private static double round(double v) { 
+        return Math.round(v * 100.0) / 100.0; 
+    }
 
     private static boolean throwsIae(Runnable r) {
         try {

@@ -8,12 +8,8 @@ package mypackage;
  *
  * @author me
  */
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.geometry.*;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 /** Boundary class: shows the login screen and collects the username and password. No business logic. */
@@ -51,14 +47,26 @@ public class LoginView extends VBox {
         getChildren().addAll(title, subtitle, usernameField, passwordField, loginButton, errorLabel, registerButton);
     }
 
-    public String getUsername() { return usernameField.getText().trim(); }
-    public String getPassword() { return passwordField.getText(); }
+    public String getUsername() { 
+        return usernameField.getText().trim(); 
+    }
+    public String getPassword() { 
+        return passwordField.getText(); 
+    }
 
-    public void setOnLogin(Runnable action) { loginButton.setOnAction(e -> action.run()); }
-    public void setOnRegister(Runnable action) { registerButton.setOnAction(e -> action.run()); }
+    public void setOnLogin(Runnable action) { 
+        loginButton.setOnAction(e -> action.run());
+    }
+    public void setOnRegister(Runnable action) { 
+        registerButton.setOnAction(e -> action.run()); 
+    }
 
-    public void showError(String message) { errorLabel.setText(message); }
+    public void showError(String message) { 
+        errorLabel.setText(message);
+    }
 
-    public void clearPassword() { passwordField.clear(); }
+    public void clearPassword() { 
+        passwordField.clear(); 
+    }
 }
 

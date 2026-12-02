@@ -1,6 +1,5 @@
 package mypackage;
 
-
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
@@ -27,13 +26,20 @@ public class ChequeAccount extends Account implements Withdrawable {
     }
 
     @Override
-    public String getAccountType() { return "Cheque"; }
+    public String getAccountType() { 
+        return "Cheque"; 
+    }
 
     @Override
     public boolean withdraw(double amount) {
         return debit(amount, "Withdrawal");
     }
 
-    public String getEmployerName() { return employerName; }
-    public String getEmployerAddress() { return employerAddress; }
+    public String getEmployerName() { 
+        return employerName; 
+    }
+    
+    public String getEmployerAddress() { 
+        return employerAddress; 
+    }
 }

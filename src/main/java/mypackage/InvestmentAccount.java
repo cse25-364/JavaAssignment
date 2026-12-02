@@ -13,16 +13,20 @@ public class InvestmentAccount extends Account implements InterestBearing, Withd
         deposit(openingDeposit, "Opening deposit");
     }
 
-    /** Used by AccountDAO when loading a stored account: the opening deposit was checked when it was first opened. */
+    /** Used by AccountDAO when loading a stored account, the opening deposit was checked when it was first opened. */
     InvestmentAccount(String accountNumber, String branch, Customer owner) {
         super(accountNumber, branch, owner);
     }
 
     @Override
-    public String getAccountType() { return "Investment"; }
+    public String getAccountType() { 
+        return "Investment"; 
+    }
 
     @Override
-    public double calculateInterest() { return round2(getBalance() * INTEREST_RATE); }
+    public double calculateInterest() { 
+        return round2(getBalance() * INTEREST_RATE); 
+    }
 
     @Override
     public void payInterest() {

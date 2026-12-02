@@ -1,18 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package mypackage;
 
-/**
- *
- * @author me
- */
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 
 /**
  * Opens connections to the H2 database and creates the tables the first time the program runs.
@@ -20,15 +8,19 @@ import java.sql.Statement;
  */
 public final class DatabaseManager {
     // AUTO_SERVER lets you look at the data with the H2 console while the application is running.
-    private static final String URL = "jdbc:h2:./data/bankdb;AUTO_SERVER=TRUE";
+    private static final String DEFAULT_URL = "jdbc:h2:./data/bankdb;AUTO_SERVER=TRUE";
     private static final String USER = "sa";
     private static final String PASSWORD = "";
 
     private DatabaseManager() {
     }
 
+    /**
+     * Opens a connection. The URL can be replaced with the "bank.db.url" system property, which the DAO check
+     * uses to work on a throw-away in-memory database so that your real data is never touched.
+     */
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        return DriverManager.getConnection(System.getProperty("bank.db.url", DEFAULT_URL), USER, PASSWORD);
     }
 
     /** Creates the three tables if they do not exist yet. Keep this in step with database/schema.sql. */
@@ -72,4 +64,3 @@ public final class DatabaseManager {
         }
     }
 }
-
