@@ -6,42 +6,41 @@ import java.util.*;
 
 /** A bank customer. Holds one or more accounts and the login credentials. */
 public class Customer {
-    private final String customerId;
-    private final String firstName;
+    private final String customerID;
+    private final String firstname;
     private final String surname;
-    private final String address;
-    private final String phone;
+    private final Address address;
     private final String username;
     private final String passwordHash; // "salt:hash", never the plain password
     private final List<Account> accounts = new ArrayList<>();
 
-    public Customer(String customerId, String firstName, String surname, String address,
-                    String phone, String username, String password) {
-        this(customerId, firstName, surname, address, phone, username, validateAndHash(password), true);
+    public Customer(String customerID, String firstname, String surname, Address address,
+                    String username, String password) {
+        this(customerID, firstname, surname, address, username, validateAndHash(password), true);
     }
 
     /** Shared constructor. The password is already hashed here (the boolean only tells the two constructors apart). */
-    private Customer(String customerId, String firstName, String surname, String address,
-                     String phone, String username, String passwordHash, boolean alreadyHashed) {
-        require(customerId, "customer ID");
-        require(firstName, "first name");
+    private Customer(String customerID, String firstname, String surname, Address address,
+                     String username, String passwordHash, boolean alreadyHashed) {
+        require(customerID, "customer ID");
+        require(firstname, "first name");
         require(surname, "surname");
-        require(address, "address");
-        require(phone, "contact number");
+        if (address == null) {
+            throw new IllegalArgumentException("Please enter the address.");
+        }
         require(username, "username");
-        this.customerId = customerId.trim();
-        this.firstName = firstName.trim();
+        this.customerID = customerID.trim();
+        this.firstname = firstname.trim();
         this.surname = surname.trim();
-        this.address = address.trim();
-        this.phone = phone.trim();
+        this.address = address;
         this.username = username.trim();
         this.passwordHash = passwordHash;
     }
 
     /** Used by CustomerDAO when loading a stored customer: the password is already stored as a hash. */
-    static Customer restore(String customerId, String firstName, String surname, String address,
-                            String phone, String username, String passwordHash) {
-        return new Customer(customerId, firstName, surname, address, phone, username, passwordHash, true);
+    static Customer restore(String customerID, String firstname, String surname, Address address,
+                            String username, String passwordHash) {
+        return new Customer(customerID, firstname, surname, address, username, passwordHash, true);
     }
 
     /** Adds an account that this customer owns. */
@@ -62,30 +61,13 @@ public class Customer {
         return hash(parts[0], password).equals(parts[1]);
     }
 
-    public List<Account> getAccounts() { 
-        return Collections.unmodifiableList(accounts); 
-    }
-    public String getCustomerId() { 
-        return customerId; 
-    }
-    public String getFirstName() { 
-        return firstName; 
-    }
-    public String getSurname() { 
-        return surname; 
-    }
-    public String getAddress() { 
-        return address;
-    }
-    public String getPhone() { 
-        return phone; 
-    }
-    public String getUsername() { 
-        return username;
-    }
-    public String getPasswordHash() { 
-        return passwordHash; 
-    }
+    public List<Account> getAccounts() { return Collections.unmodifiableList(accounts); }
+    public String getCustomerId() { return customerID; }
+    public String getFirstName() { return firstname; }
+    public String getSurname() { return surname; }
+    public Address getAddress() { return address; }
+    public String getUsername() { return username; }
+    public String getPasswordHash() { return passwordHash; }
 
     private static void require(String value, String field) {
         if (value == null || value.isBlank()) {
@@ -113,7 +95,6 @@ public class Customer {
             byte[] result = digest.digest((salt + password).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(result);
         } catch (NoSuchAlgorithmException e) {
-            //forces to handle the possibility that the requested algorithm name doesn't exist
             throw new IllegalStateException("SHA-256 is not available", e);
         }
     }

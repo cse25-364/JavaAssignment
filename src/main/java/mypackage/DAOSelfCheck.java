@@ -20,10 +20,10 @@ public class DAOSelfCheck {
 
         CustomerDAO customerDAO = new CustomerDAO();
         AccountDAO accountDAO = new AccountDAO();
-        Bank bank = new Bank("Test Bank", "Test Branch");
+        Bank bank = new Bank("Test Bank");
 
         // ================================================================ CustomerDAO
-        Customer thabo = new Customer("T001", "Thabo", "Molefe", "Plot 1, Kopong", "71234567", "thabo", "Passw0rd!");
+        Customer thabo = new Customer("T001", "Thabo", "Molefe", new Address("Mmaphiri Road", 123, "Box 45", "Kopong"), "thabo", "Passw0rd!");
         bank.registerCustomer(thabo);
         customerDAO.save(thabo);
 
@@ -31,8 +31,12 @@ public class DAOSelfCheck {
         check("A loaded customer keeps all its details", () -> {
             Customer c = customerDAO.findById("T001").get();
             return c.getFirstName().equals("Thabo") && c.getSurname().equals("Molefe")
-                    && c.getAddress().equals("Plot 1, Kopong") && c.getPhone().equals("71234567")
                     && c.getUsername().equals("thabo");
+        });
+        check("A loaded customer keeps its address (street, plot number, P O Box, town)", () -> {
+            Address a = customerDAO.findById("T001").get().getAddress();
+            return a.getStreet().equals("Mmaphiri Road") && a.getPlotNumber() == 123
+                    && a.getPOBox().equals("Box 45") && a.getTown().equals("Kopong");
         });
         check("A loaded customer's password still verifies", () -> {
             Customer c = customerDAO.findById("T001").get();
@@ -40,20 +44,20 @@ public class DAOSelfCheck {
         });
         check("findById of an unknown ID is empty", () -> customerDAO.findById("NOPE").isEmpty());
 
-        Customer renamed = new Customer("T001", "Thabiso", "Molefe", "Plot 1, Kopong", "71234567", "thabo", "Passw0rd!");
+        Customer renamed = new Customer("T001", "Thabiso", "Molefe", new Address("Mmaphiri Road", 123, "Box 45", "Kopong"), "thabo", "Passw0rd!");
         customerDAO.save(renamed);
         check("save with an existing ID updates the row instead of adding one", () ->
                 customerDAO.findById("T001").get().getFirstName().equals("Thabiso") && customerDAO.findAll().size() == 1);
 
         // ================================================================ AccountDAO
-        Customer neo = new Customer("T002", "Neo", "Kgosi", "Plot 9, Mogoditshane", "72345678", "neo", "Passw0rd!");
+        Customer neo = new Customer("T002", "Neo", "Kgosi", new Address("Segoditshane Way", 45, "", "Mogoditshane"), "neo", "Passw0rd!");
         bank.registerCustomer(neo);
         customerDAO.save(neo);
 
-        SavingsAccount savings = bank.openSavingsAccount(neo);
+        SavingsAccount savings = bank.openSavingsAccount(neo, "Test Branch");
         savings.deposit(1500.00);
-        InvestmentAccount invest = bank.openInvestmentAccount(neo, 1000.00);
-        ChequeAccount cheque = bank.openChequeAccount(neo, "Acme Holdings", "Plot 9, Gaborone");
+        InvestmentAccount invest = bank.openInvestmentAccount(neo, "Test Branch", 1000.00);
+        ChequeAccount cheque = bank.openChequeAccount(neo, "Test Branch", "Acme Holdings", new Address("Queens Road", 9, "Box 1020", "Gaborone"));
         cheque.deposit(8000.00);
         accountDAO.save(savings);
         accountDAO.save(invest);
@@ -67,10 +71,13 @@ public class DAOSelfCheck {
         check("Balances are stored correctly", () ->
                 loaded.get(0).getBalance() == 1500.00 && loaded.get(1).getBalance() == 1000.00
                         && loaded.get(2).getBalance() == 8000.00);
-        check("Cheque employer details are stored", () -> {
+        check("Cheque employer name and employer address are stored", () -> {
             ChequeAccount c = (ChequeAccount) loaded.get(2);
-            return c.getEmployerName().equals("Acme Holdings") && c.getEmployerAddress().equals("Plot 9, Gaborone");
+            Address a = c.getEmployerAddress();
+            return c.getEmployerName().equals("Acme Holdings") && a.getStreet().equals("Queens Road")
+                    && a.getPlotNumber() == 9 && a.getPOBox().equals("Box 1020") && a.getTown().equals("Gaborone");
         });
+        check("The branch of an account is stored", () -> loaded.get(0).getBranch().equals("Test Branch"));
         check("The opening deposit is in the Investment history", () ->
                 loaded.get(1).getTransactions().get(0).getType().equals("Opening deposit")
                         && loaded.get(1).getTransactions().get(0).getAmount() == 1000.00);
@@ -99,16 +106,16 @@ public class DAOSelfCheck {
             return reloaded.getBalance() == 850.00 && reloaded.getTransactions().size() == 3;
         });
 
-        Customer ghost = new Customer("T999", "Ghost", "User", "Nowhere", "70000000", "ghost", "Passw0rd!");
+        Customer ghost = new Customer("T999", "Ghost", "User", new Address("Nowhere Road", 1, "", "Nowhere"), "ghost", "Passw0rd!");
         check("An account whose customer is not in the database is rejected", () ->
                 throwsDatabaseException(() -> accountDAO.save(new SavingsAccount("9999999", "Test Branch", ghost))));
 
         // ================================================================ numbering and delete
-        Bank fresh = new Bank("Fresh Bank", "Test Branch");
+        Bank fresh = new Bank("Fresh Bank");
         fresh.loadCustomers(customerDAO.findAll());
         check("loadCustomers brings in every stored customer", () -> fresh.getCustomers().size() == 2);
         check("New account numbers continue after the highest stored number", () ->
-                Integer.parseInt(fresh.openSavingsAccount(fresh.getCustomers().get(0)).getAccountNumber()) == 1000004);
+                Integer.parseInt(fresh.openSavingsAccount(fresh.getCustomers().get(0), "Test Branch").getAccountNumber()) == 1000004);
 
         accountDAO.delete(savings.getAccountNumber());
         check("AccountDAO.delete removes the account", () -> accountDAO.findByCustomer(neo).size() == 2);

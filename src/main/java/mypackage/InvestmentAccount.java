@@ -3,7 +3,7 @@ package mypackage;
 /** Earns 5% monthly interest, allows withdrawals, and needs an opening deposit of at least BWP500.00. */
 public class InvestmentAccount extends Account implements InterestBearing, Withdrawable {
     private static final double INTEREST_RATE = 0.05;
-    public static final double MIN_OPENING_DEPOSIT = 500.00;
+    private static final double MIN_OPENING_DEPOSIT = 500.00;
 
     public InvestmentAccount(String accountNumber, String branch, Customer owner, double openingDeposit) {
         super(accountNumber, branch, owner);
@@ -13,20 +13,16 @@ public class InvestmentAccount extends Account implements InterestBearing, Withd
         deposit(openingDeposit, "Opening deposit");
     }
 
-    /** Used by AccountDAO when loading a stored account, the opening deposit was checked when it was first opened. */
+    /** Used by AccountDAO when loading a stored account: the opening deposit was checked when it was first opened. */
     InvestmentAccount(String accountNumber, String branch, Customer owner) {
         super(accountNumber, branch, owner);
     }
 
     @Override
-    public String getAccountType() { 
-        return "Investment"; 
-    }
+    public String getAccountType() { return "Investment"; }
 
     @Override
-    public double calculateInterest() { 
-        return round2(getBalance() * INTEREST_RATE); 
-    }
+    public double calculateInterest() { return round2(getBalance() * INTEREST_RATE); }
 
     @Override
     public void payInterest() {
@@ -38,6 +34,10 @@ public class InvestmentAccount extends Account implements InterestBearing, Withd
 
     @Override
     public boolean withdraw(double amount) {
-        return debit(amount, "Withdrawal");
+        if (!(amount > 0) || Double.isInfinite(amount) || amount > getBalance()) {
+            return false;
+        }
+        debit(amount, "Withdrawal");
+        return true;
     }
 }

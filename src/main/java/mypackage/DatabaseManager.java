@@ -30,20 +30,25 @@ public final class DatabaseManager {
                     customer_id   VARCHAR(20)  PRIMARY KEY,
                     first_name    VARCHAR(60)  NOT NULL,
                     surname       VARCHAR(60)  NOT NULL,
-                    address       VARCHAR(200) NOT NULL,
-                    phone         VARCHAR(30)  NOT NULL,
+                    street        VARCHAR(100) NOT NULL,
+                    plot_number   INT          NOT NULL,
+                    po_box        VARCHAR(30),
+                    town          VARCHAR(60)  NOT NULL,
                     username      VARCHAR(40)  NOT NULL UNIQUE,
                     password_hash VARCHAR(200) NOT NULL
                 )""";
         String accounts = """
                 CREATE TABLE IF NOT EXISTS accounts (
-                    account_number   VARCHAR(20)   PRIMARY KEY,
-                    account_type     VARCHAR(20)   NOT NULL,
-                    branch           VARCHAR(80),
-                    customer_id      VARCHAR(20)   NOT NULL,
-                    balance          DECIMAL(15,2) NOT NULL DEFAULT 0,
-                    employer_name    VARCHAR(100),
-                    employer_address VARCHAR(200),
+                    account_number       VARCHAR(20)   PRIMARY KEY,
+                    account_type         VARCHAR(20)   NOT NULL,
+                    branch               VARCHAR(80)   NOT NULL,
+                    customer_id          VARCHAR(20)   NOT NULL,
+                    balance              DECIMAL(15,2) NOT NULL DEFAULT 0,
+                    employer_name        VARCHAR(100),
+                    employer_street      VARCHAR(100),
+                    employer_plot_number INT,
+                    employer_po_box      VARCHAR(30),
+                    employer_town        VARCHAR(60),
                     FOREIGN KEY (customer_id) REFERENCES customers(customer_id) ON DELETE CASCADE
                 )""";
         String transactions = """

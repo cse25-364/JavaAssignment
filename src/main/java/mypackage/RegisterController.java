@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package mypackage;
-
-/**
- *
- * @author me
- */
 
 /** Controller for the registration screen: creates the customer, registers it with the Bank and saves it. */
 public class RegisterController {
@@ -28,8 +19,10 @@ public class RegisterController {
 
     private void handleRegister() {
         try {
+            Address address = new Address(view.getStreet(), InputParser.parsePlotNumber(view.getPlotNumberText()),
+                    view.getPoBox(), view.getTown());
             Customer customer = new Customer(view.getCustomerId(), view.getFirstName(), view.getSurname(),
-                    view.getAddress(), view.getPhone(), view.getUsername(), view.getPassword());
+                    address, view.getUsername(), view.getPassword());
             bank.registerCustomer(customer);
             customerDAO.save(customer);
             view.clearForm();
@@ -39,4 +32,3 @@ public class RegisterController {
         }
     }
 }
-

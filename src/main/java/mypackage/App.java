@@ -5,13 +5,14 @@ import java.util.List;
 import javafx.application.Application;
 import javafx.scene.*;
 import javafx.stage.*;
+
 /**
  * Entry point of the JavaFX application. It opens the database, creates the window and shows the screens.
  * All the logic behind the screens is in the controller classes (LoginController, RegisterController,
  * AccountController, OpenAccountController). App only creates them and swaps the screen on request.
  */
 public class App extends Application implements Navigator {
-    private final Bank bank = new Bank("Demo Bank", "Gaborone Main");
+    private final Bank bank = new Bank("Demo Bank");
     private final CustomerDAO customerDAO = new CustomerDAO();
     private final AccountDAO accountDAO = new AccountDAO();
     private Stage stage;
@@ -53,7 +54,7 @@ public class App extends Application implements Navigator {
         dialog.initOwner(stage);
         dialog.initModality(Modality.APPLICATION_MODAL);
         dialog.setTitle("Open account");
-        dialog.setScene(new Scene(view, 360, 460));
+        dialog.setScene(new Scene(view, 520, 470));
         dialog.showAndWait();
     }
 

@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package mypackage;
-
-/**
- *
- * @author me
- */
 
 import java.sql.*;
 import java.util.*;
@@ -15,22 +6,25 @@ import java.util.*;
 /** Data access object for customers. All the JDBC code for customers is in this class. */
 public class CustomerDAO {
     private static final String COLUMNS =
-            "customer_id, first_name, surname, address, phone, username, password_hash";
+            "customer_id, first_name, surname, street, plot_number, po_box, town, username, password_hash";
 
     private final AccountDAO accountDAO = new AccountDAO();
 
     /** Create or update: saves the customer row (not the accounts, see AccountDAO). */
     public void save(Customer customer) {
-        String sql = "MERGE INTO customers (" + COLUMNS + ") KEY (customer_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "MERGE INTO customers (" + COLUMNS + ") KEY (customer_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection connection = DatabaseManager.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
+            Address address = customer.getAddress();
             ps.setString(1, customer.getCustomerId());
             ps.setString(2, customer.getFirstName());
             ps.setString(3, customer.getSurname());
-            ps.setString(4, customer.getAddress());
-            ps.setString(5, customer.getPhone());
-            ps.setString(6, customer.getUsername());
-            ps.setString(7, customer.getPasswordHash());
+            ps.setString(4, address.getStreet());
+            ps.setInt(5, address.getPlotNumber());
+            ps.setString(6, address.getPOBox());
+            ps.setString(7, address.getTown());
+            ps.setString(8, customer.getUsername());
+            ps.setString(9, customer.getPasswordHash());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new DatabaseException("Could not save customer " + customer.getCustomerId()
@@ -85,13 +79,13 @@ public class CustomerDAO {
     // ---------------------------------------------------------------- helpers
 
     private Customer withAccounts(ResultSet rs) throws SQLException {
+        Address address = new Address(rs.getString("street"), rs.getInt("plot_number"),
+                rs.getString("po_box"), rs.getString("town"));
         Customer customer = Customer.restore(rs.getString("customer_id"), rs.getString("first_name"),
-                rs.getString("surname"), rs.getString("address"), rs.getString("phone"),
-                rs.getString("username"), rs.getString("password_hash"));
+                rs.getString("surname"), address, rs.getString("username"), rs.getString("password_hash"));
         for (Account account : accountDAO.findByCustomer(customer)) {
             customer.openAccount(account);
         }
         return customer;
     }
 }
-

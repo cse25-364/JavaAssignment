@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package mypackage;
-
-/**
- *
- * @author me
- */
 
 /** Controller for the "open account" form: asks the Bank to open the chosen account type and saves it. */
 public class OpenAccountController {
@@ -42,12 +33,13 @@ public class OpenAccountController {
             return;
         }
         try {
+            String branch = view.getBranch();
             Account opened = switch (type) {
-                case OpenAccountView.SAVINGS -> bank.openSavingsAccount(customer);
-                case OpenAccountView.INVESTMENT ->
-                        bank.openInvestmentAccount(customer, InputParser.parseAmount(view.getInitialDepositText()));
-                case OpenAccountView.CHEQUE -> bank.openChequeAccount(customer,
-                        view.getEmployerName(), view.getEmployerAddress());
+                case OpenAccountView.SAVINGS -> bank.openSavingsAccount(customer, branch);
+                case OpenAccountView.INVESTMENT -> bank.openInvestmentAccount(customer, branch,
+                        InputParser.parseAmount(view.getInitialDepositText()));
+                case OpenAccountView.CHEQUE -> bank.openChequeAccount(customer, branch,
+                        view.getEmployerName(), employerAddress());
                 default -> throw new IllegalArgumentException("Choose an account type.");
             };
             accountDAO.save(opened);
@@ -57,5 +49,9 @@ public class OpenAccountController {
             view.showError(ex.getMessage());
         }
     }
-}
 
+    private Address employerAddress() {
+        return new Address(view.getEmployerStreet(), InputParser.parsePlotNumber(view.getEmployerPlotNumberText()),
+                view.getEmployerPoBox(), view.getEmployerTown());
+    }
+}

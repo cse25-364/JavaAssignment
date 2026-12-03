@@ -1,15 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package mypackage;
 
-/**
- *
- * @author me
- */
-
-import java.math.*;
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.*;
 
@@ -22,7 +13,8 @@ public class AccountDAO {
      */
     public void save(Account account) {
         String upsert = "MERGE INTO accounts (account_number, account_type, branch, customer_id, balance, "
-                + "employer_name, employer_address) KEY (account_number) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                + "employer_name, employer_street, employer_plot_number, employer_po_box, employer_town) "
+                + "KEY (account_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection connection = DatabaseManager.getConnection()) {
             connection.setAutoCommit(false);
             try {
@@ -33,11 +25,18 @@ public class AccountDAO {
                     ps.setString(4, account.getOwner().getCustomerId());
                     ps.setBigDecimal(5, BigDecimal.valueOf(account.getBalance()));
                     if (account instanceof ChequeAccount cheque) {
+                        Address employerAddress = cheque.getEmployerAddress();
                         ps.setString(6, cheque.getEmployerName());
-                        ps.setString(7, cheque.getEmployerAddress());
+                        ps.setString(7, employerAddress.getStreet());
+                        ps.setInt(8, employerAddress.getPlotNumber());
+                        ps.setString(9, employerAddress.getPOBox());
+                        ps.setString(10, employerAddress.getTown());
                     } else {
-                        ps.setNull(6, java.sql.Types.VARCHAR);
-                        ps.setNull(7, java.sql.Types.VARCHAR);
+                        ps.setNull(6, Types.VARCHAR);
+                        ps.setNull(7, Types.VARCHAR);
+                        ps.setNull(8, Types.INTEGER);
+                        ps.setNull(9, Types.VARCHAR);
+                        ps.setNull(10, Types.VARCHAR);
                     }
                     ps.executeUpdate();
                 }
@@ -55,7 +54,8 @@ public class AccountDAO {
 
     /** Read: loads all the accounts of one customer, with their balances and transaction history. */
     public List<Account> findByCustomer(Customer owner) {
-        String sql = "SELECT account_number, account_type, branch, balance, employer_name, employer_address "
+        String sql = "SELECT account_number, account_type, branch, balance, employer_name, employer_street, "
+                + "employer_plot_number, employer_po_box, employer_town "
                 + "FROM accounts WHERE customer_id = ? ORDER BY account_number";
         List<Account> accounts = new ArrayList<>();
         try (Connection connection = DatabaseManager.getConnection();
@@ -68,8 +68,9 @@ public class AccountDAO {
                     Account account = switch (rs.getString("account_type")) {
                         case "Savings" -> new SavingsAccount(number, branch, owner);
                         case "Investment" -> new InvestmentAccount(number, branch, owner);
-                        case "Cheque" -> new ChequeAccount(number, branch, owner,
-                                rs.getString("employer_name"), rs.getString("employer_address"));
+                        case "Cheque" -> new ChequeAccount(number, branch, owner, rs.getString("employer_name"),
+                                new Address(rs.getString("employer_street"), rs.getInt("employer_plot_number"),
+                                        rs.getString("employer_po_box"), rs.getString("employer_town")));
                         default -> throw new DatabaseException("Unknown account type for account " + number, null);
                     };
                     account.restore(rs.getBigDecimal("balance").doubleValue(),

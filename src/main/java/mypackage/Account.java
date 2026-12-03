@@ -17,8 +17,11 @@ public abstract class Account {
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new IllegalArgumentException("An account number is required.");
         }
+        if (branch == null || branch.isBlank()) {
+            throw new IllegalArgumentException("Please enter the branch.");
+        }
         this.accountNumber = accountNumber;
-        this.branch = branch;
+        this.branch = branch.trim();
         this.owner = owner;
     }
 
@@ -37,16 +40,15 @@ public abstract class Account {
     }
 
     /**
-     * Removes money from the account. Only subclasses may call this, after checking their own rules.
-     * @return true if the money was removed, false if the amount was invalid or exceeds the balance
+     * Removes money from the account. Only subclasses may call it, after checking their own rules.
+     * @throws IllegalArgumentException if the amount is not positive or is more than the balance
      */
-    protected boolean debit(double amount, String description) {
+    protected void debit(double amount, String description) {
         if (!(amount > 0) || Double.isInfinite(amount) || amount > balance) {
-            return false;
+            throw new IllegalArgumentException("The amount must be greater than zero and not more than the balance.");
         }
         balance = round2(balance - amount);
         transactions.add(new Transaction(description, -round2(amount)));
-        return true;
     }
 
     /**
@@ -59,21 +61,13 @@ public abstract class Account {
         this.transactions.addAll(storedTransactions);
     }
 
-    public double getBalance() { 
-        return balance; 
-    }
+    public double getBalance() { return balance; }
     
-    public String getAccountNumber() { 
-        return accountNumber;
-    }
+    public String getAccountNumber() { return accountNumber; }
     
-    public String getBranch() {
-        return branch; 
-    }
+    public String getBranch() { return branch; }
     
-    public Customer getOwner() { 
-        return owner;
-    }
+    public Customer getOwner() { return owner; }
 
     public List<Transaction> getTransactions() {
         return Collections.unmodifiableList(transactions);

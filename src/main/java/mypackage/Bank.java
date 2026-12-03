@@ -5,16 +5,13 @@ import java.util.*;
 /** The bank: registers customers, opens accounts and pays the monthly interest. */
 public class Bank {
     private final String name;
-    private final String branch;
     private final List<Customer> customers = new ArrayList<>();
     private int nextAccountNumber = 1000001;
 
-    public Bank(String name, String branch) {
+    public Bank(String name) {
         this.name = name;
-        this.branch = branch;
     }
 
-    //Adds a customer, rejecting a duplicate ID or username
     public void registerCustomer(Customer customer) {
         if (customer == null) {
             throw new IllegalArgumentException("A customer is required.");
@@ -59,21 +56,22 @@ public class Bank {
         return Optional.empty();
     }
 
-    public SavingsAccount openSavingsAccount(Customer customer) {
+    public SavingsAccount openSavingsAccount(Customer customer, String branch) {
         requireRegistered(customer);
         SavingsAccount account = new SavingsAccount(newAccountNumber(), branch, customer);
         customer.openAccount(account);
         return account;
     }
 
-    public InvestmentAccount openInvestmentAccount(Customer customer, double openingDeposit) {
+    public InvestmentAccount openInvestmentAccount(Customer customer, String branch, double openingDeposit) {
         requireRegistered(customer);
         InvestmentAccount account = new InvestmentAccount(newAccountNumber(), branch, customer, openingDeposit);
         customer.openAccount(account);
         return account;
     }
 
-    public ChequeAccount openChequeAccount(Customer customer, String employerName, String employerAddress) {
+    public ChequeAccount openChequeAccount(Customer customer, String branch,
+                                           String employerName, Address employerAddress) {
         requireRegistered(customer);
         ChequeAccount account = new ChequeAccount(newAccountNumber(), branch, customer, employerName, employerAddress);
         customer.openAccount(account);
@@ -91,17 +89,9 @@ public class Bank {
         }
     }
 
-    public String getName() { 
-            return name;
-    }
+    public String getName() { return name; }
     
-    public String getBranch() { 
-        return branch;
-    }
-    
-    public List<Customer> getCustomers() { 
-        return Collections.unmodifiableList(customers); 
-    }
+    public List<Customer> getCustomers() { return Collections.unmodifiableList(customers); }
 
     private void requireRegistered(Customer customer) {
         if (customer == null || !customers.contains(customer)) {
